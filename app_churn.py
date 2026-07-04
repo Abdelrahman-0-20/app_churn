@@ -4,7 +4,7 @@ app_churn.py
 Customer Churn Prediction — an end-to-end, self-contained Streamlit application.
 
 What this app does
-------------------
+
 1.  Generates a realistic synthetic telecom customer dataset (no external files).
 2.  Performs several clearly commented data-cleaning / preprocessing steps.
 3.  Trains a classifier (RandomForest or LogisticRegression) to predict churn.
@@ -37,12 +37,12 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-# --------------------------------------------------------------------------- #
+#  #
 # Page configuration                                                          #
-# --------------------------------------------------------------------------- #
+#  #
 st.set_page_config(
     page_title="Customer Churn Prediction",
-    page_icon="📉",
+    page_icon="",
     layout="wide",
 )
 
@@ -58,9 +58,9 @@ PAYMENT_METHODS = [
 YES_NO = ["Yes", "No"]
 
 
-# --------------------------------------------------------------------------- #
+#  #
 # 1. Synthetic data generation                                                #
-# --------------------------------------------------------------------------- #
+#  #
 @st.cache_data(show_spinner="Generating synthetic customer data…")
 def generate_customer_data(n_customers: int = 5000, seed: int = 42) -> pd.DataFrame:
     """Create a synthetic telecom-style customer table.
@@ -83,7 +83,7 @@ def generate_customer_data(n_customers: int = 5000, seed: int = 42) -> pd.DataFr
     """
     rng = np.random.default_rng(seed)
 
-    # --- Core numeric / categorical attributes -------------------------------
+    # --- Core numeric / categorical attributes --------
     tenure = rng.integers(0, 73, size=n_customers)                       # months
     monthly_charges = np.round(rng.normal(70, 30, size=n_customers), 2)  # USD
     contract = rng.choice(CONTRACT_TYPES, size=n_customers, p=[0.55, 0.25, 0.20])
@@ -98,7 +98,7 @@ def generate_customer_data(n_customers: int = 5000, seed: int = 42) -> pd.DataFr
         tenure * monthly_charges + rng.normal(0, 50, size=n_customers), 2
     )
 
-    # --- Hidden "ground truth" churn probability -----------------------------
+    # --- Hidden "ground truth" churn probability ------
     # Build a linear score, then squash with the logistic function.
     score = (
         1.4
@@ -145,9 +145,9 @@ def generate_customer_data(n_customers: int = 5000, seed: int = 42) -> pd.DataFr
     return data
 
 
-# --------------------------------------------------------------------------- #
+#  #
 # 2. Data cleaning / preprocessing                                            #
-# --------------------------------------------------------------------------- #
+#  #
 @st.cache_data(show_spinner="Cleaning data…")
 def clean_customer_data(raw: pd.DataFrame) -> pd.DataFrame:
     """Run a transparent, reproducible cleaning pipeline.
@@ -160,20 +160,20 @@ def clean_customer_data(raw: pd.DataFrame) -> pd.DataFrame:
     """
     df = raw.copy()
 
-    # --- Cleaning step 1: remove exact duplicate customers -------------------
+    # --- Cleaning step 1: remove exact duplicate customers -
     # Duplicates bias the model and inflate accuracy on the duplicated rows.
     df = df.drop_duplicates(subset="customer_id").reset_index(drop=True)
 
-    # --- Cleaning step 2: drop physically impossible values ------------------
+    # --- Cleaning step 2: drop physically impossible values 
     # Charges can never be negative; such rows are data-entry errors.
     df = df[df["monthly_charges"] >= 0].reset_index(drop=True)
 
-    # --- Cleaning step 3: impute missing total_charges -----------------------
+    # --- Cleaning step 3: impute missing total_charges 
     # The median is robust to the skewed, heavy-tailed charge distribution.
     median_total = df["total_charges"].median()
     df["total_charges"] = df["total_charges"].fillna(median_total)
 
-    # --- Cleaning step 4: winsorise (cap) monetary outliers ------------------
+    # --- Cleaning step 4: winsorise (cap) monetary outliers 
     # Extreme values can dominate distance/scale-sensitive models, so we clip
     # the long tails to the 1st and 99th percentiles.
     for col in ["monthly_charges", "total_charges"]:
@@ -210,9 +210,9 @@ def encode_features(clean: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series, list[
     return X, y, list(X.columns)
 
 
-# --------------------------------------------------------------------------- #
+#  #
 # 3. Model training                                                           #
-# --------------------------------------------------------------------------- #
+#  #
 @st.cache_data(show_spinner="Training model…")
 def train_model(
     X: pd.DataFrame,
@@ -276,9 +276,9 @@ def train_model(
     }
 
 
-# --------------------------------------------------------------------------- #
+#  #
 # 4. Plotly helpers                                                           #
-# --------------------------------------------------------------------------- #
+#  #
 def plot_confusion(matrix: np.ndarray) -> go.Figure:
     """Render the confusion matrix as an annotated heatmap."""
     labels = ["Stayed", "Churned"]
@@ -347,12 +347,12 @@ def plot_churn_distribution(df: pd.DataFrame) -> go.Figure:
     return fig
 
 
-# --------------------------------------------------------------------------- #
+#  #
 # 5. Sidebar — controls + live single-customer prediction                     #
-# --------------------------------------------------------------------------- #
+#  #
 def build_sidebar() -> dict:
     """Collect all interactive controls from the sidebar in one dictionary."""
-    st.sidebar.header("⚙️ Model Settings")
+    st.sidebar.header(" Model Settings")
     model_name = st.sidebar.selectbox(
         "Classifier", ["Random Forest", "Logistic Regression"]
     )
@@ -362,7 +362,7 @@ def build_sidebar() -> dict:
     test_size = st.sidebar.slider("Test-set fraction", 0.1, 0.4, 0.25, step=0.05)
 
     st.sidebar.markdown("---")
-    st.sidebar.header("🧑 Score a New Customer")
+    st.sidebar.header(" Score a New Customer")
     # These inputs describe a brand new customer for real-time scoring.
     customer = {
         "tenure_months": st.sidebar.slider("Tenure (months)", 0, 72, 12),
@@ -413,12 +413,12 @@ def build_customer_vector(customer: dict, feature_columns: list[str]) -> pd.Data
     return pd.DataFrame([row]).reindex(columns=feature_columns, fill_value=0)
 
 
-# --------------------------------------------------------------------------- #
+#  #
 # 6. Main application body                                                     #
-# --------------------------------------------------------------------------- #
+#  #
 def main() -> None:
     """Wire everything together into the rendered Streamlit page."""
-    st.title("📉 Customer Churn Prediction")
+    st.title(" Customer Churn Prediction")
     st.markdown(
         "Predict which telecom customers are likely to **churn** using a "
         "machine-learning model trained on fully synthetic data."
@@ -434,7 +434,7 @@ def main() -> None:
         X, y, controls["model_name"], controls["test_size"]
     )
 
-    # --- Headline metrics ----------------------------------------------------
+    # --- Headline metrics 
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Accuracy", f"{results['accuracy']:.1%}")
     col2.metric("ROC-AUC", f"{results['roc_auc']:.3f}")
@@ -443,7 +443,7 @@ def main() -> None:
 
     st.markdown("---")
 
-    # --- Live prediction for the sidebar customer ----------------------------
+    # --- Live prediction for the sidebar customer -----
     st.subheader("🔮 Real-time Prediction for the New Customer")
     customer_vec = build_customer_vector(controls["customer"], feature_columns)
     customer_scaled = results["scaler"].transform(customer_vec)
@@ -452,9 +452,9 @@ def main() -> None:
     pred_col, gauge_col = st.columns([1, 2])
     with pred_col:
         if churn_proba >= 0.5:
-            st.error(f"⚠️ Likely to churn\n\nProbability: **{churn_proba:.1%}**")
+            st.error(f" Likely to churn\n\nProbability: **{churn_proba:.1%}**")
         else:
-            st.success(f"✅ Likely to stay\n\nChurn probability: **{churn_proba:.1%}**")
+            st.success(f" Likely to stay\n\nChurn probability: **{churn_proba:.1%}**")
     with gauge_col:
         gauge = go.Figure(
             go.Indicator(
@@ -477,8 +477,8 @@ def main() -> None:
 
     st.markdown("---")
 
-    # --- Diagnostic charts ---------------------------------------------------
-    st.subheader("📊 Model Diagnostics")
+    # --- Diagnostic charts -----
+    st.subheader(" Model Diagnostics")
     row1_left, row1_right = st.columns(2)
     with row1_left:
         st.plotly_chart(plot_confusion(results["confusion"]), use_container_width=True)
@@ -496,8 +496,8 @@ def main() -> None:
     with row2_right:
         st.plotly_chart(plot_churn_distribution(clean), use_container_width=True)
 
-    # --- Raw data preview ----------------------------------------------------
-    with st.expander("🔎 Preview the cleaned dataset"):
+    # --- Raw data preview 
+    with st.expander(" Preview the cleaned dataset"):
         st.dataframe(clean.head(100), use_container_width=True)
         st.caption(
             f"Showing 100 of {len(clean):,} cleaned rows · "
