@@ -444,7 +444,7 @@ def main() -> None:
     st.markdown("---")
 
     # --- Live prediction for the sidebar customer -----
-    st.subheader("🔮 Real-time Prediction for the New Customer")
+    st.subheader(" Real-time Prediction for the New Customer")
     customer_vec = build_customer_vector(controls["customer"], feature_columns)
     customer_scaled = results["scaler"].transform(customer_vec)
     churn_proba = results["model"].predict_proba(customer_scaled)[0, 1]
